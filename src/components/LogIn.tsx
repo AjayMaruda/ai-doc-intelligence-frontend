@@ -14,6 +14,9 @@ import { useLogin } from "@/hooks/useLogin";
 import { loginSchema, LoginValues } from "@/schemas/login.schema";
 import { useAppDispatch } from "@/store/hooks";
 import { loginSuccess } from "@/store/slices/authSlice";
+import { saveAuth } from "@/lib/authStorage";
+import { jwtDecode } from "jwt-decode";
+import { AuthResponse } from "@/types/auth.types";
 
 export const LoginForm = () => {
   const router = useRouter();
@@ -105,15 +108,33 @@ export const LoginForm = () => {
 
   const onSubmit = (data: LoginValues) => {
     loginMutation.mutate(data, {
-      onSuccess: (response) => {
-        sessionStorage.setItem("accessToken", response.accessToken);
+      onSuccess: (response: AuthResponse) => {
+        const token = response.data?.token;
+        if (!token) return;
+
+        let user = { id: 0, email: "" };
+        try {
+          const decoded = jwtDecode<any>(token);
+          user = {
+            id: Number(decoded.userId || decoded.id || 0),
+            email: decoded.email || decoded.sub || "",
+          };
+        } catch (e) {
+          console.error("Failed to decode token on login", e);
+        }
+
+        sessionStorage.setItem("accessToken", token);
+        saveAuth({
+          user,
+          accessToken: token,
+        });
         dispatch(
           loginSuccess({
-            user: response.user,
-            accessToken: response.accessToken,
+            user,
+            accessToken: token,
           }),
         );
-        router.push("/");
+        router.push("/dashboard");
       },
     });
   };

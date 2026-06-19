@@ -2,6 +2,8 @@
 
 import { ReduxProvider } from "./ReduxProviders";
 import { QueryProvider } from "./QueryProvider";
+import { AuthIntializer } from "@/components/authInitializer";
+import { ToastContainer } from "@/components/ToastContainer";
 
 interface AppProvidersProps {
   children: React.ReactNode;
@@ -10,7 +12,11 @@ interface AppProvidersProps {
 export function AppProviders({ children }: AppProvidersProps) {
   return (
     <ReduxProvider>
-      <QueryProvider>{children}</QueryProvider>
+      <QueryProvider>
+        <AuthIntializer />
+        <ToastContainer />
+        {children}
+      </QueryProvider>
     </ReduxProvider>
   );
 }
