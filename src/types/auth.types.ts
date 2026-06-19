@@ -15,6 +15,10 @@ export interface RegisterRequest {
 }
 
 export interface AuthResponse {
-  accessToken: string;
-  user: User;
+  success: boolean;
+  statusCode: number;
+  message: string;
+  data: {
+    token: string;
+  };
 }
